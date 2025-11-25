@@ -12,7 +12,7 @@ Useful projects: small, fun projects to practice coding and electronics.
 
 Step-by-step explanations: comments in the code to help understand how it works.
 
-Collaborative learning: scripts from both me and ChatGPT to provide guidance and inspiration.
+Collaborative learning: scripts from me to provide guidance and inspiration.
 
 How to Use
 
