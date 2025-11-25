@@ -1,0 +1,98 @@
+Change my date and hour to yours.
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+// --- settings starter date and hour ---
+int second = 0;
+int minute = 0;
+int hour = 14;  // set up your hour
+int day = 25;
+int month = 11;
+int year = 2025;
+
+String weekDays[7] = {"Mon", "Tue", "Wed", "Thu", "Fr", "Sat", "Sun"};
+int weekday = 0; // for example 0 is Monday
+
+unsigned long lastUpdate = 0; // do liczenia czasu
+
+void setup() {
+  lcd.init();
+  lcd.backlight();
+}
+
+void loop() {
+  unsigned long currentMillis = millis();
+  
+  // update time every 1000 milis
+  if (currentMillis - lastUpdate >= 1000) {
+    lastUpdate = currentMillis;
+    second++;
+
+    if (second >= 60) {
+      second = 0;
+      minute++;
+    }
+    if (minute >= 60) {
+      minute = 0;
+      hour++;
+    }
+    if (hour >= 24) {
+      hour = 0;
+      day++;
+      weekday = (weekday + 1) % 7; // weekday change
+    }
+    
+    
+    int daysInMonth[] = {31,28,31,30,31,30,31,31,30,31,30,31};
+    if (day > daysInMonth[month-1]) {
+      day = 1;
+      month++;
+      if (month > 12) {
+        month = 1;
+        year++;
+      }
+    }
+  }
+
+  
+  static bool showDate = true;
+  static unsigned long lastScroll = 0;
+  
+  if (currentMillis - lastScroll >= 3000) {
+    lastScroll = currentMillis;
+    showDate = !showDate;
+  }
+  
+  lcd.clear();
+  
+  if (showDate) {
+    lcd.setCursor(0,0);
+    lcd.print("Data: ");
+    if (day < 10) lcd.print('0');
+    lcd.print(day);
+    lcd.print('/');
+    if (month < 10) lcd.print('0');
+    lcd.print(month);
+    lcd.print('/');
+    lcd.print(year);
+    
+    lcd.setCursor(0,1);
+    lcd.print("Dzien: ");
+    lcd.print(weekDays[weekday]);
+  } else {
+    lcd.setCursor(0,0);
+    lcd.print("Godzina: ");
+    if (hour < 10) lcd.print('0');
+    lcd.print(hour);
+    lcd.print(':');
+    if (minute < 10) lcd.print('0');
+    lcd.print(minute);
+
+    lcd.setCursor(0,1);
+    lcd.print("Sekundy: ");
+    if (second < 10) lcd.print('0');
+    lcd.print(second);
+  }
+}
